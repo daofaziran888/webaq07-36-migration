@@ -16,6 +16,7 @@ import * as recall from './recall'
 import * as handover from './handover'
 import * as report from './report'
 import * as audit from './audit'
+import * as archiveHandover from './archive-handover'
 
 const DOMAINS = {
   question,
@@ -36,6 +37,7 @@ const DOMAINS = {
   handover,
   report,
   audit,
+  'archive-handover': archiveHandover,
 }
 
 export function domainFor(key: string) {

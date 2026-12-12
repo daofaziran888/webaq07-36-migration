@@ -218,6 +218,18 @@ export const MODULES: ModuleMeta[] = [
     actionTargets: {"提交稽核": "已核准", "送交审读": "待审读", "申请撤回": "已撤回"},
     metrics: ["稽核记录总数", "待审读稽核", "已核准稽核"],
   },
+  {
+    key: "archive-handover",
+    name: "旧档交接",
+    entity: "旧档交接",
+    desc: "接班人凭原签发回执办理旧印次旧档的归档待补与维修派工。",
+    fields: ["旧档编号", "印次编号", "原回执摘要", "故障坐标", "故障标识", "经手人", "登记日期", "备注"],
+    statuses: ["待补", "待签收", "已签收", "已撤回"],
+    actions: ["正式签收", "申请撤回"],
+    hold: null,
+    actionTargets: {"正式签收": "已签收", "申请撤回": "已撤回"},
+    metrics: ["旧档总数", "待签收旧档", "已签收旧档"],
+  },
 ]
 
 export const MODULE_BY_KEY: Map<string, ModuleMeta> = new Map(

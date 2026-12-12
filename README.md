@@ -76,3 +76,45 @@ npm run build
 在「印制校样」登记试卷号、题号、正文和用途。校样预览保留段落、强调和列表，按题准印或退回。选择签发试卷后，下载的考生校样只包含该卷用途为考生且已准印的题目，内部备注保留在本地工作台。
 
 维护人员在 `frontend` 目录执行 `INTERNAL_DEBUG=1 npm run build`，然后执行 `npm run publish-proof -- EDITION-01` 生成一次印次交付。部署只使用 `proof-releases/EDITION-01/public`。同一印次的 `private` 保存构建调试资料和签发回执，应留在维护端。已签发印次目录不会被同名指令覆盖。维护人员可以执行 `npm run locate-proof -- proof-releases/EDITION-01 assets/<脚本名>.js <行号> <列号>`，按签发回执核对脚本和调试资料并定位源码。
+
+### 旧印次登记迁移与旧档交接
+
+旧印次原目录下线后，维护人员把原签发目录迁入新版交付登记：
+
+```bash
+cd frontend
+npm run proof-registry -- migrate --source proof-releases/EDITION-01 --registry proof-registry
+npm run proof-registry -- verify --edition EDITION-01 --registry proof-registry
+```
+
+迁移以原签发回执为唯一凭据：只收录回执列出的公开文件与私有映射，公开目录副本里
+多出来的组内清单等文件留在旧副本，不会进入新登记。回执登记过但当前缺失的映射记为
+「待补」，同一印次的其他坐标仍可定位。`locate` 对缺件坐标返回 `归档待补` 而不是
+「文件不存在」：
+
+```bash
+npm run proof-registry -- locate --edition EDITION-01 --registry proof-registry \
+  --file assets/app-xxxx.js --line 27 --column 17114
+```
+
+补证只接受与原回执 sha256 一致的映射，另一印次的同名脚本会被拒绝；补证记录追加在
+`editions/<印次>/supplements.json`，不会覆盖历史。重领公开包只输出原回执列出的文件，
+不含 `.map`、私有回执或组内清单：
+
+```bash
+npm run proof-registry -- supplement --edition EDITION-01 --registry proof-registry \
+  --file assets/app-xxxx.js --map /path/to/app-xxxx.js.map
+npm run proof-registry -- reissue --edition EDITION-01 --registry proof-registry \
+  --output handover-bundle
+```
+
+旧档的实际交接用 `npm run archive-handover --` 办理，规则只依赖原回执和原坐标：
+
+- `prepare`：用原回执和坐标实际定位，已核位置记录原源行，缺件位置保留待补；
+- `submit --mode merged`：把已开工临修纳为旧档第一笔正式作业，旧档随即首次签收，
+  迟来的临修回报结到这笔正式作业下；
+- `submit --mode independent`：临修保持独立，旧档等资料齐全后由 `sign` 首次签收，
+  对已开工位置发现场复核、对剩余位置发维修；迟来回报仍归临修单；
+- `dispatch` / `claim`：排班组只续领未开工的作业，已开工的位置不会被重复派作维修。
+
+两种方式都支持在 `supplement` 之后用 `refresh` 重新定位同一坐标，恢复原源行。

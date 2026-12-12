@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:ui": "vitest --ui",
     "publish-proof": "node scripts/publish-proof.mjs",
-    "locate-proof": "node scripts/locate-proof.mjs"
+    "locate-proof": "node scripts/locate-proof.mjs",
+    "proof-registry": "node scripts/proof-registry.mjs",
+    "archive-handover": "node scripts/archive-handover.mjs"
   },
   "dependencies": {
     "vue": "^3.4.21",
